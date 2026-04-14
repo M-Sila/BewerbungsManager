@@ -10,7 +10,7 @@ import { BriefcaseBusiness, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const [, navigate] = useLocation();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await login(email, password);
-      navigate("/");
+      navigate(user?.role === "Admin" ? "/admin" : "/");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Login fehlgeschlagen";
       setError(message);

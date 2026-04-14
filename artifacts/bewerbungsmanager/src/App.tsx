@@ -25,8 +25,7 @@ const queryClient = new QueryClient({
 });
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  const { isAuthenticated, isLoading } = useAuth();
-  const [location] = useLocation();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
     return (
@@ -40,6 +39,10 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
     return <Redirect to="/login" />;
   }
 
+  if (user?.role === "Admin") {
+    return <Redirect to="/admin" />;
+  }
+
   return (
     <Layout>
       <Component />
@@ -47,8 +50,30 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   );
 }
 
+function AdminRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect to="/login" />;
+  }
+
+  if (user?.role !== "Admin") {
+    return <Redirect to="/" />;
+  }
+
+  return <Component />;
+}
+
 function PublicRoute({ component: Component }: { component: React.ComponentType }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
     return (
@@ -59,7 +84,7 @@ function PublicRoute({ component: Component }: { component: React.ComponentType 
   }
 
   if (isAuthenticated) {
-    return <Redirect to="/" />;
+    return <Redirect to={user?.role === "Admin" ? "/admin" : "/"} />;
   }
 
   return <Component />;
@@ -87,10 +112,10 @@ function Router() {
         <ProtectedRoute component={ProfilePage} />
       </Route>
       <Route path="/admin">
-        <ProtectedRoute component={AdminPage} />
+        <AdminRoute component={AdminPage} />
       </Route>
       <Route path="/admin/users/:id">
-        <ProtectedRoute component={AdminUserDetailPage} />
+        <AdminRoute component={AdminUserDetailPage} />
       </Route>
       <Route component={NotFound} />
     </Switch>
