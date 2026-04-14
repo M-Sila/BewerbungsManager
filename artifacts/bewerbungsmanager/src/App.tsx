@@ -69,7 +69,11 @@ function AdminRoute({ component: Component }: { component: React.ComponentType }
     return <Redirect to="/" />;
   }
 
-  return <Component />;
+  return (
+    <Layout>
+      <Component />
+    </Layout>
+  );
 }
 
 function PublicRoute({ component: Component }: { component: React.ComponentType }) {
