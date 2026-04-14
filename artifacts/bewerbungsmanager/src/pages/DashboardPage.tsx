@@ -14,6 +14,7 @@ import {
   Eye,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -29,6 +30,13 @@ export default function DashboardPage() {
 
   const summary = data;
   const applications = summary?.applications ?? [];
+  const chartData = [
+    { name: "Gesamt", value: summary?.totalApplications ?? 0, fill: "#2563eb" },
+    { name: "Aktiv", value: summary?.activeApplications ?? 0, fill: "#10b981" },
+    { name: "Absagen", value: summary?.rejectedCount ?? 0, fill: "#f97316" },
+    { name: "Gespräch", value: summary?.interviewCount ?? 0, fill: "#8b5cf6" },
+    { name: "Angebot", value: summary?.offersCount ?? 0, fill: "#eab308" },
+  ].filter((item) => item.value > 0);
 
   return (
     <div className="space-y-6">
@@ -90,6 +98,26 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Statusverteilung</CardTitle>
+          <CardDescription>Kreisdiagramm aller Bewerbungen</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="mx-auto h-[280px] max-w-md">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={65} outerRadius={100} paddingAngle={2}>
+                  {chartData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.fill} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
