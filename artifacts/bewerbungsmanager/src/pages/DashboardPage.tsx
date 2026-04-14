@@ -29,7 +29,7 @@ export default function DashboardPage() {
 
   const summary = data;
   const applications = summary?.applications ?? [];
-  const total = summary?.totalApplications ?? 0;
+  const total = applications.length > 0 ? applications.length : (summary?.totalApplications ?? 0);
   const active = summary?.activeApplications ?? 0;
   const rejected = summary?.rejectedCount ?? 0;
   const interview = summary?.interviewCount ?? 0;
@@ -39,7 +39,7 @@ export default function DashboardPage() {
     { name: "Absagen", value: rejected, color: "#f97316" },
     { name: "Gespräch", value: interview, color: "#8b5cf6" },
     { name: "Angebot", value: offers, color: "#eab308" },
-    { name: "Übrig", value: Math.max(total - active - rejected - interview - offers, 0), color: "#2563eb" },
+    { name: "Gesamt", value: total, color: "#2563eb" },
   ].filter((item) => item.value > 0);
 
   return (
@@ -117,7 +117,7 @@ export default function DashboardPage() {
                   chartData.length > 0
                     ? `conic-gradient(${chartData
                         .reduce<{ css: string; start: number }[]>(
-                          (acc, item, index) => {
+                          (acc, item) => {
                             const totalValue = chartData.reduce((sum, entry) => sum + entry.value, 0) || 1;
                             const previous = acc.length > 0 ? acc[acc.length - 1].start : 0;
                             const angle = (item.value / totalValue) * 360;
