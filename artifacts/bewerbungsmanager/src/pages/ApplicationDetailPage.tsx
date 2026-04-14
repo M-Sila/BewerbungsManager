@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getApplication, getGetApplicationQueryOptions, useUpdateApplication, useDeleteApplication } from "@workspace/api-client-react";
+import { getApplication, getGetApplicationQueryOptions, getGetDashboardSummaryQueryKey, useUpdateApplication, useDeleteApplication } from "@workspace/api-client-react";
 import type { UpdateApplicationRequest } from "@workspace/api-client-react";
 import { useLocation, useParams } from "wouter";
 import { useState } from "react";
@@ -101,6 +101,7 @@ export default function ApplicationDetailPage() {
       await updateMutation.mutateAsync({ id: params.id!, data: currentForm });
       setSuccess(true);
       await queryClient.invalidateQueries({ queryKey: ["listApplications"] });
+      await queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Fehler beim Speichern");
     }
@@ -108,6 +109,7 @@ export default function ApplicationDetailPage() {
 
   const handleDelete = async () => {
     await deleteMutation.mutateAsync({ id: params.id! });
+    await queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
     navigate("/");
   };
 

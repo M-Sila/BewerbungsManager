@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { useCreateApplication } from "@workspace/api-client-react";
+import { useCreateApplication, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import type { CreateApplicationRequest } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ const sourceOptions = [
 
 export default function NewApplicationPage() {
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const createMutation = useCreateApplication();
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +63,7 @@ export default function NewApplicationPage() {
     }
     try {
       const created = await createMutation.mutateAsync({ data: form });
+      await queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
       navigate(`/applications/${created.id}`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Fehler beim Erstellen");
