@@ -29,17 +29,23 @@ export default function DashboardPage() {
 
   const summary = data;
   const applications = summary?.applications ?? [];
-  const total = applications.length;
-  const active = applications.filter((app) => ["Sent", "Under Review", "Draft"].includes(app.status)).length;
-  const rejected = applications.filter((app) => app.status === "Rejected").length;
-  const interview = applications.filter((app) => app.status === "Interview").length;
-  const offers = applications.filter((app) => app.status === "Offer").length;
+  const kpis = summary?.kpis;
+  const total = kpis?.totalApplications ?? 0;
+  const interviews = kpis?.interviews ?? 0;
+  const rejections = kpis?.rejections ?? 0;
+  const offers = kpis?.offers ?? 0;
+  const accepted = kpis?.accepted ?? 0;
+  const drafts = kpis?.drafts ?? 0;
+  const sent = kpis?.sent ?? 0;
+  const successRate = total > 0 ? Math.round((offers / total) * 100) : 0;
+
   const chartData = [
-    { name: "Aktiv", value: active, color: "#10b981" },
-    { name: "Absagen", value: rejected, color: "#f97316" },
-    { name: "Gespräch", value: interview, color: "#8b5cf6" },
+    { name: "Gesendet", value: sent, color: "#2563eb" },
+    { name: "Gespräch", value: interviews, color: "#8b5cf6" },
     { name: "Angebot", value: offers, color: "#eab308" },
-    { name: "Gesamt", value: total, color: "#2563eb" },
+    { name: "Angenommen", value: accepted, color: "#10b981" },
+    { name: "Absagen", value: rejections, color: "#f97316" },
+    { name: "Entwurf", value: drafts, color: "#94a3b8" },
   ].filter((item) => item.value > 0);
 
   return (
@@ -64,7 +70,7 @@ export default function DashboardPage() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{summary?.totalApplications ?? 0}</div>
+            <div className="text-3xl font-bold">{total}</div>
             <p className="text-xs text-muted-foreground mt-1">Bewerbungen insgesamt</p>
           </CardContent>
         </Card>
@@ -75,7 +81,7 @@ export default function DashboardPage() {
             <TrendingUp className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-600">{summary?.activeApplications ?? 0}</div>
+            <div className="text-3xl font-bold text-blue-600">{sent + interviews}</div>
             <p className="text-xs text-muted-foreground mt-1">Laufende Bewerbungen</p>
           </CardContent>
         </Card>
@@ -86,18 +92,42 @@ export default function DashboardPage() {
             <Clock className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-purple-600">{summary?.interviewCount ?? 0}</div>
+            <div className="text-3xl font-bold text-purple-600">{interviews}</div>
             <p className="text-xs text-muted-foreground mt-1">Vorstellungsgespräche</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Erfolgsquote</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Absagen</CardTitle>
+            <XCircle className="h-4 w-4 text-orange-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-orange-500">{rejections}</div>
+            <p className="text-xs text-muted-foreground mt-1">Erhaltene Absagen</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Angebote</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-600">{summary?.successRate?.toFixed(0) ?? 0}%</div>
+            <div className="text-3xl font-bold text-green-600">{offers}</div>
+            <p className="text-xs text-muted-foreground mt-1">Angebote / Gesamt</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Erfolgsquote</CardTitle>
+            <TrendingUp className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-green-600">{successRate}%</div>
             <p className="text-xs text-muted-foreground mt-1">Angebote / Gesamt</p>
           </CardContent>
         </Card>
@@ -203,13 +233,13 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      {(summary?.rejectedCount ?? 0) > 0 && (
+      {rejections > 0 && (
         <Card className="border-orange-200 bg-orange-50/50">
           <CardContent className="flex items-center gap-3 pt-4">
             <XCircle className="h-5 w-5 text-orange-500 shrink-0" />
             <div>
               <p className="text-sm font-medium">
-                {summary?.rejectedCount} Absage{summary?.rejectedCount !== 1 ? "n" : ""}
+                {rejections} Absage{rejections !== 1 ? "n" : ""}
               </p>
               <p className="text-xs text-muted-foreground">
                 Nicht entmutigen lassen – der richtige Job kommt!
