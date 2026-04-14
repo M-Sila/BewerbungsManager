@@ -7,7 +7,6 @@ import { Layout } from "@/components/Layout";
 import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
 import DashboardPage from "@/pages/DashboardPage";
-import ApplicationsPage from "@/pages/ApplicationsPage";
 import ApplicationDetailPage from "@/pages/ApplicationDetailPage";
 import NewApplicationPage from "@/pages/NewApplicationPage";
 import ProfilePage from "@/pages/ProfilePage";
@@ -82,9 +81,6 @@ function Router() {
       </Route>
       <Route path="/applications/:id">
         <ProtectedRoute component={ApplicationDetailPage} />
-      </Route>
-      <Route path="/applications">
-        <ProtectedRoute component={ApplicationsPage} />
       </Route>
       <Route path="/profile">
         <ProtectedRoute component={ProfilePage} />

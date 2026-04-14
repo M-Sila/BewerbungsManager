@@ -13,6 +13,7 @@ public class DashboardService
     public async Task<UserDashboardDto> GetUserDashboardAsync(Guid userId)
     {
         var apps = await _db.Applications
+            .Include(a => a.Attachments)
             .Where(a => a.UserId == userId && !a.IsDeleted)
             .ToListAsync();
 
@@ -26,14 +27,22 @@ public class DashboardService
             Sent: apps.Count(a => a.Status == "Sent")
         );
 
-        var statusBreakdown = apps
-            .Where(a => !string.IsNullOrWhiteSpace(a.Status))
-            .GroupBy(a => a.Status)
-            .Select(g => new StatusBreakdownDto(g.Key, g.Count()))
-            .OrderByDescending(s => s.Count)
+        var recentApplications = apps
+            .OrderByDescending(a => a.ApplicationDate)
+            .ThenByDescending(a => a.CreatedAt)
+            .Select(a => new ApplicationCardDto(
+                a.Id,
+                a.Company,
+                a.JobTitle,
+                a.Source,
+                a.Status,
+                a.ApplicationDate,
+                a.Location,
+                a.Attachments.Count
+            ))
             .ToList();
 
-        return new UserDashboardDto(kpis, statusBreakdown);
+        return new UserDashboardDto(kpis, recentApplications);
     }
 
     public async Task<AdminDashboardDto> GetAdminDashboardAsync()
