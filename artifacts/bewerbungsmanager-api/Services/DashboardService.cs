@@ -27,6 +27,7 @@ public class DashboardService
         );
 
         var statusBreakdown = apps
+            .Where(a => !string.IsNullOrWhiteSpace(a.Status))
             .GroupBy(a => a.Status)
             .Select(g => new StatusBreakdownDto(g.Key, g.Count()))
             .OrderByDescending(s => s.Count)
@@ -79,6 +80,7 @@ public class DashboardService
             .ToList();
 
         var globalStatusBreakdown = apps
+            .Where(a => !string.IsNullOrWhiteSpace(a.Status))
             .GroupBy(a => a.Status)
             .Select(g => new StatusBreakdownDto(g.Key, g.Count()))
             .OrderByDescending(s => s.Count)

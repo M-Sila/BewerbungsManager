@@ -123,42 +123,35 @@ export default function ApplicationsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3">
-          {applications.map((app) => (
-            <Card
-              key={app.id}
-              className="hover:shadow-md transition-shadow group"
-            >
-              <CardContent className="flex items-center gap-4 py-4 px-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <Building2 className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-foreground truncate">{app.company}</p>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${statusColors[app.status ?? "Draft"] ?? "bg-gray-100"}`}
-                    >
-                      {statusLabels[app.status ?? "Draft"] ?? app.status}
-                    </span>
-                  </div>
+        <div className="rounded-lg border overflow-hidden">
+          <div className="grid grid-cols-[1.5fr_1.2fr_0.8fr_0.9fr_0.8fr_0.8fr_auto] gap-4 border-b bg-muted/30 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div>Unternehmen / Position</div>
+            <div>Status</div>
+            <div>Quelle</div>
+            <div>Ort</div>
+            <div>Datum</div>
+            <div>Anhänge</div>
+            <div className="text-right">Aktionen</div>
+          </div>
+          <div className="divide-y">
+            {applications.map((app) => (
+              <div key={app.id} className="grid grid-cols-[1.5fr_1.2fr_0.8fr_0.9fr_0.8fr_0.8fr_auto] gap-4 px-4 py-4 items-center">
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground truncate">{app.company}</p>
                   <p className="text-sm text-muted-foreground truncate">{app.jobTitle}</p>
-                  <div className="flex flex-wrap gap-3 mt-1">
-                    {app.location && (
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <MapPin className="h-3 w-3" />
-                        {app.location}
-                      </span>
-                    )}
-                    {app.applicationDate && (
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Calendar className="h-3 w-3" />
-                        {new Date(app.applicationDate).toLocaleDateString("de-DE")}
-                      </span>
-                    )}
-                  </div>
                 </div>
-                <div className="flex shrink-0 gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div>
+                  <Badge variant="secondary" className={statusColors[app.status ?? "Draft"] ?? ""}>
+                    {statusLabels[app.status ?? "Draft"] ?? app.status}
+                  </Badge>
+                </div>
+                <div className="text-sm text-muted-foreground">{app.source}</div>
+                <div className="text-sm text-muted-foreground">{app.location ?? "-"}</div>
+                <div className="text-sm text-muted-foreground">
+                  {app.applicationDate ? new Date(app.applicationDate).toLocaleDateString("de-DE") : "-"}
+                </div>
+                <div className="text-sm text-muted-foreground">{app.attachmentCount ?? 0}</div>
+                <div className="flex justify-end gap-2">
                   <Link href={`/applications/${app.id}`}>
                     <Button size="sm" variant="outline" className="gap-1">
                       <Eye className="h-3.5 w-3.5" />
@@ -174,9 +167,9 @@ export default function ApplicationsPage() {
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

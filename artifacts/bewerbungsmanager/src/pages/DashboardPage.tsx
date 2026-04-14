@@ -49,6 +49,7 @@ export default function DashboardPage() {
   }
 
   const summary = data;
+  const statusEntries = Object.entries(summary?.applicationsByStatus ?? {});
 
   return (
     <div className="space-y-6">
@@ -136,9 +137,9 @@ export default function DashboardPage() {
             <CardDescription>Verteilung deiner Bewerbungen</CardDescription>
           </CardHeader>
           <CardContent>
-            {summary?.applicationsByStatus && Object.keys(summary.applicationsByStatus).length > 0 ? (
+            {statusEntries.length > 0 ? (
               <div className="space-y-3">
-                {Object.entries(summary.applicationsByStatus).map(([status, count]) => (
+                {statusEntries.map(([status, count]) => (
                   <div key={status} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
@@ -155,6 +156,9 @@ export default function DashboardPage() {
               <div className="flex flex-col items-center gap-2 py-8 text-center">
                 <FileText className="h-8 w-8 text-muted-foreground/50" />
                 <p className="text-sm text-muted-foreground">Noch keine Bewerbungen</p>
+                <p className="text-xs text-muted-foreground">
+                  Statistiken erscheinen, sobald Bewerbungen mit Status vorhanden sind.
+                </p>
                 <Link href="/applications/new">
                   <Button size="sm" variant="outline">
                     Erste Bewerbung anlegen
