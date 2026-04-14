@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { setBaseUrl, setAuthTokenGetter, useLogin, useRegister, useLogout, useRefreshToken } from "@workspace/api-client-react";
 import type { UserDto } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import "../lib/api-config";
 
 const BASE_PATH = import.meta.env.BASE_URL ?? "/";
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [isLoading, setIsLoading] = useState(true);
 
+  const queryClient = useQueryClient();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
   const logoutMutation = useLogout();
@@ -47,7 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     setAccessToken(null);
     setUser(null);
-  }, []);
+    queryClient.clear();
+  }, [queryClient]);
 
   useEffect(() => {
     setAuthTokenGetter(() => localStorage.getItem(ACCESS_TOKEN_KEY));
