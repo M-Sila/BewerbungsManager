@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardSummary, getGetDashboardSummaryQueryOptions } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
@@ -49,7 +48,7 @@ export default function DashboardPage() {
   }
 
   const summary = data;
-  const statusEntries = Object.entries(summary?.applicationsByStatus ?? {});
+  const statusEntries = summary?.statusBreakdown ?? [];
 
   return (
     <div className="space-y-6">
@@ -139,7 +138,7 @@ export default function DashboardPage() {
           <CardContent>
             {statusEntries.length > 0 ? (
               <div className="space-y-3">
-                {statusEntries.map(([status, count]) => (
+                {statusEntries.map(({ status, count }) => (
                   <div key={status} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
@@ -148,7 +147,7 @@ export default function DashboardPage() {
                         {statusLabels[status] ?? status}
                       </span>
                     </div>
-                    <span className="text-sm font-semibold">{count as number}</span>
+                    <span className="text-sm font-semibold">{count}</span>
                   </div>
                 ))}
               </div>
@@ -169,41 +168,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Letzte Bewerbungen</CardTitle>
-            <CardDescription>Deine neuesten Aktivitäten</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {summary?.recentApplications && summary.recentApplications.length > 0 ? (
-              <div className="space-y-3">
-                {summary.recentApplications.slice(0, 5).map((app) => (
-                  <Link key={app.id} href={`/applications/${app.id}`}>
-                    <div className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted/50 transition-colors cursor-pointer">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                        <FileText className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{app.company}</p>
-                        <p className="text-xs text-muted-foreground truncate">{app.jobTitle}</p>
-                      </div>
-                      <span
-                        className={`shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${statusColors[app.status ?? "Draft"] ?? "bg-gray-100"}`}
-                      >
-                        {statusLabels[app.status ?? "Draft"] ?? app.status}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <CalendarDays className="h-8 w-8 text-muted-foreground/50" />
-                <p className="text-sm text-muted-foreground">Keine Aktivitäten</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
 
       {(summary?.rejectedCount ?? 0) > 0 && (

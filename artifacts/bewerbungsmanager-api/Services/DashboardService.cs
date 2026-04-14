@@ -33,26 +33,7 @@ public class DashboardService
             .OrderByDescending(s => s.Count)
             .ToList();
 
-        var sourceBreakdown = apps
-            .GroupBy(a => a.Source)
-            .Select(g => new SourceBreakdownDto(g.Key, g.Count()))
-            .OrderByDescending(s => s.Count)
-            .ToList();
-
-        var monthlyTrend = apps
-            .GroupBy(a => new { a.ApplicationDate.Year, a.ApplicationDate.Month })
-            .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
-            .TakeLast(12)
-            .Select(g => new MonthlyTrendDto($"{g.Key.Year}-{g.Key.Month:D2}", g.Count()))
-            .ToList();
-
-        var recentApps = apps
-            .OrderByDescending(a => a.ApplicationDate)
-            .Take(10)
-            .Select(a => new RecentApplicationDto(a.Id, a.Company, a.JobTitle, a.Status, a.Source, a.ApplicationDate))
-            .ToList();
-
-        return new UserDashboardDto(kpis, statusBreakdown, sourceBreakdown, monthlyTrend, recentApps);
+        return new UserDashboardDto(kpis, statusBreakdown);
     }
 
     public async Task<AdminDashboardDto> GetAdminDashboardAsync()

@@ -2,10 +2,7 @@ namespace BewerbungsManager.DTOs.Dashboard;
 
 public record UserDashboardDto(
     KpiDto Kpis,
-    List<StatusBreakdownDto> StatusBreakdown,
-    List<SourceBreakdownDto> SourceBreakdown,
-    List<MonthlyTrendDto> MonthlyTrend,
-    List<RecentApplicationDto> RecentApplications
+    List<StatusBreakdownDto> StatusBreakdown
 );
 
 public record KpiDto(
@@ -19,19 +16,6 @@ public record KpiDto(
 );
 
 public record StatusBreakdownDto(string Status, int Count);
-
-public record SourceBreakdownDto(string Source, int Count);
-
-public record MonthlyTrendDto(string Month, int Count);
-
-public record RecentApplicationDto(
-    Guid Id,
-    string Company,
-    string JobTitle,
-    string Status,
-    string Source,
-    DateTime ApplicationDate
-);
 
 public record AdminDashboardDto(
     AdminKpiDto Kpis,
