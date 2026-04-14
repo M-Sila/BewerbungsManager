@@ -20,6 +20,7 @@ const navItems = [
 
 const adminItems = [
   { href: "/admin", label: "Admin", icon: ShieldCheck },
+  { href: "/profile", label: "Profil", icon: User },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -30,7 +31,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const isAdmin = user?.role === "Admin";
   const NavLinks = () => (
     <nav className="flex flex-col gap-1 p-3">
-      {(isAdmin ? [...adminItems, ...navItems] : navItems).map(({ href, label, icon: Icon }) => (
+      {(isAdmin ? adminItems : navItems).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}

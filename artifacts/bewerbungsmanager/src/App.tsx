@@ -24,73 +24,41 @@ const queryClient = new QueryClient({
   },
 });
 
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  const { isAuthenticated, isLoading, user } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Redirect to="/login" />;
-  }
-
-  if (user?.role === "Admin") {
-    return <Redirect to="/admin" />;
-  }
-
+function LoadingSpinner() {
   return (
-    <Layout>
-      <Component />
-    </Layout>
+    <div className="flex h-screen items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
   );
+}
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <LoadingSpinner />;
+  if (!isAuthenticated) return <Redirect to="/login" />;
+  return <Layout><Component /></Layout>;
+}
+
+function UserOnlyRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isAuthenticated, isLoading, user } = useAuth();
+  if (isLoading) return <LoadingSpinner />;
+  if (!isAuthenticated) return <Redirect to="/login" />;
+  if (user?.role === "Admin") return <Redirect to="/admin" />;
+  return <Layout><Component /></Layout>;
 }
 
 function AdminRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading, user } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Redirect to="/login" />;
-  }
-
-  if (user?.role !== "Admin") {
-    return <Redirect to="/" />;
-  }
-
-  return (
-    <Layout>
-      <Component />
-    </Layout>
-  );
+  if (isLoading) return <LoadingSpinner />;
+  if (!isAuthenticated) return <Redirect to="/login" />;
+  if (user?.role !== "Admin") return <Redirect to="/" />;
+  return <Layout><Component /></Layout>;
 }
 
 function PublicRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading, user } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (isAuthenticated) {
-    return <Redirect to={user?.role === "Admin" ? "/admin" : "/"} />;
-  }
-
+  if (isLoading) return <LoadingSpinner />;
+  if (isAuthenticated) return <Redirect to={user?.role === "Admin" ? "/admin" : "/"} />;
   return <Component />;
 }
 
@@ -103,24 +71,31 @@ function Router() {
       <Route path="/register">
         <PublicRoute component={RegisterPage} />
       </Route>
+
+      {/* User-only routes — admins are redirected to /admin */}
       <Route path="/">
-        <ProtectedRoute component={DashboardPage} />
+        <UserOnlyRoute component={DashboardPage} />
       </Route>
       <Route path="/applications/new">
-        <ProtectedRoute component={NewApplicationPage} />
+        <UserOnlyRoute component={NewApplicationPage} />
       </Route>
       <Route path="/applications/:id">
-        <ProtectedRoute component={ApplicationDetailPage} />
+        <UserOnlyRoute component={ApplicationDetailPage} />
       </Route>
+
+      {/* Any authenticated user */}
       <Route path="/profile">
         <ProtectedRoute component={ProfilePage} />
       </Route>
+
+      {/* Admin-only routes */}
       <Route path="/admin">
         <AdminRoute component={AdminPage} />
       </Route>
       <Route path="/admin/users/:id">
         <AdminRoute component={AdminUserDetailPage} />
       </Route>
+
       <Route component={NotFound} />
     </Switch>
   );
