@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  getAdminStats,
   listAdminUsers,
   getListAdminUsersQueryKey,
   useToggleUserActive,
@@ -29,11 +28,6 @@ export default function AdminPage() {
 
   const toggleActiveMutation = useToggleUserActive();
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: ["adminStats"],
-    queryFn: () => getAdminStats(),
-  });
-
   const { data: usersData, isLoading: usersLoading } = useQuery({
     queryKey: getListAdminUsersQueryKey({ page, pageSize: 20, search: search || undefined }),
     queryFn: () => listAdminUsers({ page, pageSize: 20, search: search || undefined }),
@@ -56,6 +50,8 @@ export default function AdminPage() {
     await queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
   };
 
+  const totalUsers = usersData?.total ?? 0;
+  const activeUsers = usersData?.items?.filter((u) => u.isActive).length ?? 0;
   const adminCount = usersData?.items?.filter((u) => u.role === "Admin").length ?? 0;
 
   return (
@@ -74,9 +70,7 @@ export default function AdminPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">
-              {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : stats?.totalUsers ?? 0}
-            </div>
+            <div className="text-3xl font-bold">{usersLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : totalUsers}</div>
           </CardContent>
         </Card>
 
@@ -88,9 +82,7 @@ export default function AdminPage() {
             <UserCheck className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-600">
-              {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : stats?.activeUsers ?? 0}
-            </div>
+            <div className="text-3xl font-bold text-green-600">{usersLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : activeUsers}</div>
           </CardContent>
         </Card>
 
@@ -102,9 +94,7 @@ export default function AdminPage() {
             <ShieldCheck className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-600">
-              {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : adminCount}
-            </div>
+            <div className="text-3xl font-bold text-blue-600">{usersLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : adminCount}</div>
           </CardContent>
         </Card>
       </div>
@@ -141,7 +131,6 @@ export default function AdminPage() {
                     <TableHead>E-Mail</TableHead>
                     <TableHead>Rolle</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Bewerbungen</TableHead>
                     <TableHead className="text-right">Aktionen</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -175,9 +164,6 @@ export default function AdminPage() {
                         >
                           {u.isActive ? "Aktiv" : "Gesperrt"}
                         </span>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {u.applicationCount ?? 0}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">

@@ -34,8 +34,6 @@ import {
   Mail,
   Calendar,
   Clock,
-  FileText,
-  File,
   Globe,
 } from "lucide-react";
 import { Link } from "wouter";
@@ -139,7 +137,7 @@ export default function AdminUserDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Status</CardTitle>
@@ -158,26 +156,6 @@ export default function AdminUserDetailPage() {
             >
               {adminUser.isActive ? "Aktiv" : "Gesperrt"}
             </Badge>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Bewerbungen</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{adminUser.applicationCount}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Dokumente</CardTitle>
-            <File className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{adminUser.documentCount}</div>
           </CardContent>
         </Card>
 
