@@ -11,6 +11,7 @@ import ApplicationDetailPage from "@/pages/ApplicationDetailPage";
 import NewApplicationPage from "@/pages/NewApplicationPage";
 import ProfilePage from "@/pages/ProfilePage";
 import AdminPage from "@/pages/AdminPage";
+import AdminUserDetailPage from "@/pages/AdminUserDetailPage";
 import NotFound from "@/pages/not-found";
 import { Loader2 } from "lucide-react";
 
@@ -87,6 +88,9 @@ function Router() {
       </Route>
       <Route path="/admin">
         <ProtectedRoute component={AdminPage} />
+      </Route>
+      <Route path="/admin/users/:id">
+        <ProtectedRoute component={AdminUserDetailPage} />
       </Route>
       <Route component={NotFound} />
     </Switch>

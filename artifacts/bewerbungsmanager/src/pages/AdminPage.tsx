@@ -5,19 +5,10 @@ import {
   listAdminUsers,
   getListAdminUsersQueryKey,
   useToggleUserActive,
-  useChangeUserRole,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -26,7 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Loader2, Users, UserCheck, ShieldCheck, Search, ToggleLeft, ToggleRight } from "lucide-react";
+import { Loader2, Users, UserCheck, ShieldCheck, Search, ToggleLeft, ToggleRight, Eye } from "lucide-react";
+import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function AdminPage() {
@@ -36,7 +28,6 @@ export default function AdminPage() {
   const [page, setPage] = useState(1);
 
   const toggleActiveMutation = useToggleUserActive();
-  const changeRoleMutation = useChangeUserRole();
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ["adminStats"],
@@ -65,16 +56,13 @@ export default function AdminPage() {
     await queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
   };
 
-  const handleRoleChange = async (userId: string, role: string) => {
-    await changeRoleMutation.mutateAsync({ id: userId, data: { role } });
-    await queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
-  };
+  const adminCount = usersData?.items?.filter((u) => u.role === "Admin").length ?? 0;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Admin-Panel</h1>
-        <p className="text-sm text-muted-foreground">Systemverwaltung und Benutzerübersicht</p>
+        <p className="text-sm text-muted-foreground">Benutzerverwaltung</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -91,6 +79,7 @@ export default function AdminPage() {
             </div>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -104,16 +93,17 @@ export default function AdminPage() {
             </div>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Bewerbungen
+              Administratoren
             </CardTitle>
             <ShieldCheck className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-blue-600">
-              {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : stats?.totalApplications ?? 0}
+              {statsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : adminCount}
             </div>
           </CardContent>
         </Card>
@@ -121,7 +111,7 @@ export default function AdminPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Benutzerverwaltung</CardTitle>
+          <CardTitle className="text-base">Benutzerliste</CardTitle>
           <CardDescription>Alle registrierten Benutzer</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -165,19 +155,15 @@ export default function AdminPage() {
                         {u.email}
                       </TableCell>
                       <TableCell>
-                        <Select
-                          value={u.role ?? "User"}
-                          onValueChange={(role) => handleRoleChange(u.id!, role)}
-                          disabled={u.id === user?.id}
+                        <span
+                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
+                            u.role === "Admin"
+                              ? "bg-blue-100 text-blue-700"
+                              : "bg-muted text-muted-foreground"
+                          }`}
                         >
-                          <SelectTrigger className="h-8 w-24 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="User">User</SelectItem>
-                            <SelectItem value="Admin">Admin</SelectItem>
-                          </SelectContent>
-                        </Select>
+                          {u.role}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <span
@@ -194,27 +180,35 @@ export default function AdminPage() {
                         {u.applicationCount ?? 0}
                       </TableCell>
                       <TableCell className="text-right">
-                        {u.id !== user?.id && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-8 gap-1 text-xs"
-                            onClick={() => handleToggleActive(u.id!)}
-                            disabled={toggleActiveMutation.isPending}
-                          >
-                            {u.isActive ? (
-                              <>
-                                <ToggleLeft className="h-3.5 w-3.5" />
-                                Sperren
-                              </>
-                            ) : (
-                              <>
-                                <ToggleRight className="h-3.5 w-3.5" />
-                                Aktivieren
-                              </>
-                            )}
-                          </Button>
-                        )}
+                        <div className="flex items-center justify-end gap-1">
+                          {u.id !== user?.id && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 gap-1 text-xs"
+                              onClick={() => handleToggleActive(u.id!)}
+                              disabled={toggleActiveMutation.isPending}
+                            >
+                              {u.isActive ? (
+                                <>
+                                  <ToggleLeft className="h-3.5 w-3.5" />
+                                  Sperren
+                                </>
+                              ) : (
+                                <>
+                                  <ToggleRight className="h-3.5 w-3.5" />
+                                  Aktivieren
+                                </>
+                              )}
+                            </Button>
+                          )}
+                          <Link href={`/admin/users/${u.id}`}>
+                            <Button size="sm" variant="outline" className="h-8 gap-1 text-xs">
+                              <Eye className="h-3.5 w-3.5" />
+                              Details
+                            </Button>
+                          </Link>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
