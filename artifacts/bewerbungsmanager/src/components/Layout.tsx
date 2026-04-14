@@ -28,11 +28,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isAdmin = user?.role === "Admin";
-  const allNavItems = isAdmin ? adminItems : navItems;
-
   const NavLinks = () => (
     <nav className="flex flex-col gap-1 p-3">
-      {allNavItems.map(({ href, label, icon: Icon }) => (
+      {(isAdmin ? [...adminItems, ...navItems] : navItems).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
