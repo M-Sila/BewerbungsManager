@@ -2,6 +2,7 @@
 # Start .NET backend on port 5001
 export PORT=5001
 export ASPNETCORE_URLS="http://0.0.0.0:5001"
+export ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT:-Development}"
 dotnet run --project /home/runner/workspace/artifacts/bewerbungsmanager-api/BewerbungsManager.csproj --no-launch-profile &
 DOTNET_PID=$!
 

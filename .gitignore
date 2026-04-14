@@ -47,3 +47,11 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# .NET build artifacts
+**/bin/
+**/obj/
+*.user
+*.suo
+*.dbmdl
+*.jfm

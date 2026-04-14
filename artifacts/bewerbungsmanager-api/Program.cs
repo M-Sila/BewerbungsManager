@@ -8,9 +8,12 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var isProduction = builder.Environment.IsProduction();
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET")
     ?? builder.Configuration["Jwt:Secret"]
-    ?? "bewerbungsmanager-super-secret-key-2024-change-in-production-please";
+    ?? (isProduction
+        ? throw new InvalidOperationException("JWT_SECRET environment variable must be set in production.")
+        : "bewerbungsmanager-dev-only-secret-not-for-production-use");
 
 builder.Configuration["Jwt:Secret"] = jwtSecret;
 
