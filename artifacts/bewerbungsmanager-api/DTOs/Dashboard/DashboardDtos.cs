@@ -26,15 +26,10 @@ public record ApplicationCardDto(
     int AttachmentCount
 );
 
-public record StatusBreakdownDto(
-    string Status,
-    int Count
-);
-
 public record AdminDashboardDto(
     AdminKpiDto Kpis,
     List<UserStatsDto> TopUsers,
-    List<StatusBreakdownDto> GlobalStatusBreakdown,
+    List<ApplicationStatusBreakdownDto> GlobalStatusBreakdown,
     List<RecentAuditLogDto> RecentAuditLogs
 );
 
@@ -61,4 +56,9 @@ public record RecentAuditLogDto(
     string Action,
     string? EntityType,
     DateTime CreatedAt
+);
+
+public record ApplicationStatusBreakdownDto(
+    string Status,
+    int Count
 );

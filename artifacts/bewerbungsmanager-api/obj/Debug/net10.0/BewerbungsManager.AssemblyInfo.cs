@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BewerbungsManager")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0a0d4e503a2584c14aea5ac61c6d354fe87fb57d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ae3f61312409abfd66c50ebc043d58db3ab89a6f")]
 [assembly: System.Reflection.AssemblyProductAttribute("BewerbungsManager")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BewerbungsManager")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
