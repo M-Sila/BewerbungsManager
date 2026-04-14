@@ -70,7 +70,7 @@ export default function NewApplicationPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/applications">
+        <Link href="/">
           <Button variant="ghost" size="icon">
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -222,7 +222,7 @@ export default function NewApplicationPage() {
         </div>
 
         <div className="flex justify-end gap-3">
-          <Link href="/applications">
+          <Link href="/">
             <Button type="button" variant="outline">Abbrechen</Button>
           </Link>
           <Button type="submit" className="gap-2" disabled={createMutation.isPending}>

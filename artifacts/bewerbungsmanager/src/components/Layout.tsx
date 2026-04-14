@@ -3,7 +3,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard,
-  FileText,
   User,
   ShieldCheck,
   LogOut,
@@ -16,7 +15,6 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/applications", label: "Bewerbungen", icon: FileText },
   { href: "/profile", label: "Profil", icon: User },
 ];
 

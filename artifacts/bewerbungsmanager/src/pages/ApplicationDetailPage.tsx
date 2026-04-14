@@ -70,7 +70,7 @@ export default function ApplicationDetailPage() {
     return (
       <div className="flex flex-col items-center gap-4 py-16">
         <p className="text-lg font-medium">Bewerbung nicht gefunden</p>
-        <Link href="/applications">
+        <Link href="/">
           <Button variant="outline">Zurück zur Liste</Button>
         </Link>
       </div>
@@ -108,14 +108,14 @@ export default function ApplicationDetailPage() {
 
   const handleDelete = async () => {
     await deleteMutation.mutateAsync({ id: params.id! });
-    navigate("/applications");
+    navigate("/");
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/applications">
+          <Link href="/">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="h-4 w-4" />
             </Button>
