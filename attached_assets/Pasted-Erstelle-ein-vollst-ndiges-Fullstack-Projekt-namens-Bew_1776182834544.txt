@@ -1,0 +1,258 @@
+Erstelle ein vollständiges Fullstack-Projekt namens **"Bewerbungsmanager"** als sauberes, modernes und erweiterbares Grundgerüst für Replit.
+
+Ziel:
+Zentrale Web-App zur Verwaltung von Bewerbungen aus LinkedIn, XING, StepStone, Firmenwebseiten etc. für mehrere Nutzer. Fokus: Portfolio-Projekt mit starkem Produktdenken, .NET-Kompetenz, API-Design, Rollen/Rechten, Dashboard und KI.
+
+STACK:
+
+* Frontend: Angular (responsive, clean, Sidebar, Dark Mode, DE/EN)
+* Backend: **ASP.NET Core Web API (.NET 10, Microservices)**
+* ORM: Entity Framework Core
+* DB: PostgreSQL
+* Auth: JWT + Refresh Token
+* API: REST
+* KI: OpenAI vorbereiten
+* Storage: lokal (MVP)
+* Docker + Docker Compose
+* Swagger
+
+ARCHITEKTUR:
+Microservices (einfach, kein Kafka/K8s, REST-Kommunikation):
+
+* Identity Service → Auth, JWT, Rollen, RefreshToken, OAuth vorbereitet
+* User Service → Profile, Admin-Userverwaltung, Aktiv/Deaktivieren/Löschen, Impersonation vorbereitet
+* Application Service → Bewerbungen, Status, Quellen, Tags, CRUD, Dashboard-Daten
+* Document Service → CV, Anschreiben, Anhänge (Upload lokal)
+* AI Service → OpenAI Struktur + Endpunkte (CV Analyse, Job Match, Anschreiben)
+* Integration Service → Outlook/Gmail vorbereitet (Accounts, Sync-Logs, keine echte Integration)
+* Audit/Admin → Logs, Statistiken
+
+Optional: einfaches API Gateway
+
+WICHTIG:
+
+* kein Overengineering
+* Erweiterbarkeit für KI & Integrationen
+* klare Service-Trennung
+
+ROLLEN:
+User:
+
+* sieht nur eigene Daten
+* Bewerbungen verwalten (CRUD, Tags, Dateien)
+* CV + Anschreiben verwalten
+* Dashboard mit Diagrammen + Tabelle
+* KI nutzen
+* funktioniert auch ohne Mail-Integration
+
+Admin:
+
+* eigenes Dashboard
+* alle User sehen/verwalten (bearbeiten, deaktivieren, löschen)
+* Bewerbungsanzahl pro User
+* Integrationsstatus, AI-Nutzung, Logs
+* Login-as-User (vorbereiten)
+* KEIN Zugriff auf Dokumentinhalte
+
+AUTH:
+
+* Register/Login (E-Mail)
+* JWT + RefreshToken
+* Rollen (User/Admin)
+* Passwort-Reset + Verifizierung vorbereitet
+* Google/Microsoft vorbereitet
+
+MEHRSPRACHIGKEIT:
+
+* DE/EN vorbereitet (Frontend i18n Struktur)
+
+BEWERBUNGSMODUL:
+Pflicht:
+
+* Firma, Jobtitel, Quelle, Datum, Status
+
+Optional:
+
+* Link, Notizen, Tags, Ansprechpartner, Standort
+
+Features:
+
+* eigene Status & Tags
+* Dateien pro Bewerbung
+* Job-Text + URL speicherbar
+
+Status:
+Entwurf, Gesendet, Interview, Absage, Zusage, Angebot
+
+Quellen:
+LinkedIn, XING, StepStone, Firmenwebsite, Recruiter, Sonstiges
+
+DASHBOARD:
+User:
+
+* KPIs: Bewerbungen, Interviews, Absagen, Zusagen, Angebote
+* Diagramme (modular aktivierbar)
+* Tabelle mit Lazy Loading + Filter (Datum, Status, Quelle, Jahr)
+
+Admin:
+
+* globale KPIs
+* User-Tabelle
+* Bewerbungen pro User
+* Integrationsstatus
+* AI Nutzung
+* Systemstatus
+
+DOKUMENTE:
+
+* CV, Anschreiben, Anhänge
+* PDF, DOCX, TXT
+* mehrere Versionen
+* Standard-CV
+* Text extrahieren + speichern
+* Analyse editierbar
+
+ANSCHREIBEN:
+
+* allgemein speichern/generieren
+* mehrere Versionen
+* für Job spezifisch generieren
+* im Editor reviewbar
+* kopierbar + exportierbar
+* Warnhinweis: Inhalte prüfen
+
+KI-FUNKTIONEN:
+(Architektur + erste Endpunkte)
+
+1. CV Analyse:
+   Skills, Erfahrung, Stärken, Schwächen, Technologien, Ausbildung, Wohnort, Verbesserungsvorschläge (priorisiert)
+
+2. Anschreiben Analyse/Verbesserung
+
+3. Job Match:
+
+* Input: Firma, Titel, Text, URL
+* Output: Match Score %, fehlende Keywords, CV-Verbesserungen
+
+4. Anschreiben Generator:
+
+* basiert auf CV + Job + Anschreiben
+* nur vorhandene Daten nutzen
+* Ergebnis = Entwurf (kein final)
+* Review erforderlich
+
+INTEGRATIONEN:
+Nur vorbereiten:
+
+* Outlook / Microsoft
+* Gmail / Google
+
+Ziel:
+
+* Mail analysieren
+* Interviews erkennen
+* Status erkennen
+
+Regeln:
+
+* kein Mailversand
+* manueller Sync Button
+* Auto-Sync vorbereiten
+* User bestätigt Vorschläge
+* Datenschutz/Consent vorbereiten
+
+FRONTEND SEITEN:
+Öffentlich:
+Login, Register, Passwort vergessen, Landing
+
+User:
+Dashboard, Bewerbungen, Detail, Dokumente, Anschreiben, KI, Job Match, Generator, Profil, Integrationen
+
+Admin:
+Dashboard, Userliste, User-Detail, Logs, Statistiken
+
+BACKEND STRUKTUR:
+gateway/
+services/{identity,user,application,document,ai,integration}/
+shared/
+
+Jeder Service:
+Controller, Services, DTOs, Config, Swagger, Error Handling
+
+DATENBANK:
+PostgreSQL (Schemas oder getrennt, in README erklären)
+
+MODELLE:
+User, Role, RefreshToken
+Application, ApplicationStatus, ApplicationSource, Tag
+Attachment, ResumeDocument, CoverLetterTemplate, GeneratedCoverLetter
+JobAnalysis, AIUsageLog
+IntegrationAccount, IntegrationSyncLog
+AuditLog
+
+Standardfelder:
+Id, CreatedAt, UpdatedAt, CreatedBy, IsActive, optional IsDeleted
+
+SEED:
+
+* 1 Admin
+* 2 User
+* Bewerbungen, Status, Tags
+* Dashboard Daten
+
+TECHNIK:
+
+* DTOs
+* Validation
+* Clean Services
+* Error Handling
+* Config/Env Handling
+* Swagger
+* Docker Compose
+
+FRONTEND:
+
+* Routing
+* Auth Guards + Role Guards
+* API Services
+* reusable Komponenten
+* moderne UI
+
+README:
+
+* Ziel
+* Features
+* Architektur (Microservices)
+* Services Übersicht
+* Rollenmodell
+* Setup (Replit)
+* Demo-Accounts
+* Roadmap
+* MVP Grenzen
+
+MVP:
+
+* Auth + Rollen
+* Bewerbungen CRUD
+* Dashboards
+* Upload vorbereitet
+* KI + Integrationen vorbereitet
+
+OUTPUT:
+
+* Projektstruktur
+* Microservices Backend (.NET 10)
+* Angular Frontend
+* Auth + Guards
+* Dashboards
+* Seed Daten
+* Swagger
+* Docker Compose
+* README
+
+WICHTIG:
+
+* kein Overengineering
+* sauberes Fundament
+* erweiterbar für KI + Integrationen
+* professioneller Eindruck
