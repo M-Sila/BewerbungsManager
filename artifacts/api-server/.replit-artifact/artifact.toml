@@ -1,32 +1,28 @@
 kind = "api"
-previewPath = "/api" # TODO - should be excluded from preview in the first place
-title = "API Server"
+previewPath = "/api"
+title = "Bewerbungsmanager API (.NET)"
 version = "1.0.0"
 id = "3B4_FFSkEVBkAeYMFRJ2e"
 
 [[services]]
 localPort = 8080
-name = "API Server"
+name = "ASP.NET Core API"
 paths = ["/api"]
 
 [services.development]
-run = "pnpm --filter @workspace/api-server run dev"
+run = "bash /home/runner/workspace/artifacts/bewerbungsmanager-api/start.sh"
 
 [services.production]
 
 [services.production.build]
-args = ["pnpm", "--filter", "@workspace/api-server", "run", "build"]
-
-[services.production.build.env]
-NODE_ENV = "production"
+args = ["dotnet", "publish", "/home/runner/workspace/artifacts/bewerbungsmanager-api/BewerbungsManager.csproj", "-c", "Release", "-o", "/home/runner/workspace/artifacts/bewerbungsmanager-api/publish"]
 
 [services.production.run]
-# we don't run through pnpm to make startup faster in production
-args = ["node", "--enable-source-maps", "artifacts/api-server/dist/index.mjs"]
+args = ["dotnet", "/home/runner/workspace/artifacts/bewerbungsmanager-api/publish/BewerbungsManager.dll"]
 
 [services.production.run.env]
 PORT = "8080"
-NODE_ENV = "production"
+ASPNETCORE_ENVIRONMENT = "Production"
 
 [services.production.health.startup]
 path = "/api/healthz"
