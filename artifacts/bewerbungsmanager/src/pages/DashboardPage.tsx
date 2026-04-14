@@ -29,11 +29,11 @@ export default function DashboardPage() {
 
   const summary = data;
   const applications = summary?.applications ?? [];
-  const total = applications.length > 0 ? applications.length : (summary?.totalApplications ?? 0);
-  const active = summary?.activeApplications ?? 0;
-  const rejected = summary?.rejectedCount ?? 0;
-  const interview = summary?.interviewCount ?? 0;
-  const offers = summary?.offersCount ?? 0;
+  const total = applications.length;
+  const active = applications.filter((app) => ["Sent", "Under Review", "Draft"].includes(app.status)).length;
+  const rejected = applications.filter((app) => app.status === "Rejected").length;
+  const interview = applications.filter((app) => app.status === "Interview").length;
+  const offers = applications.filter((app) => app.status === "Offer").length;
   const chartData = [
     { name: "Aktiv", value: active, color: "#10b981" },
     { name: "Absagen", value: rejected, color: "#f97316" },
