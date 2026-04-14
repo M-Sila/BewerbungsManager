@@ -14,7 +14,6 @@ import {
   Eye,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -30,12 +29,17 @@ export default function DashboardPage() {
 
   const summary = data;
   const applications = summary?.applications ?? [];
+  const total = summary?.totalApplications ?? 0;
+  const active = summary?.activeApplications ?? 0;
+  const rejected = summary?.rejectedCount ?? 0;
+  const interview = summary?.interviewCount ?? 0;
+  const offers = summary?.offersCount ?? 0;
   const chartData = [
-    { name: "Gesamt", value: summary?.totalApplications ?? 0, fill: "#2563eb" },
-    { name: "Aktiv", value: summary?.activeApplications ?? 0, fill: "#10b981" },
-    { name: "Absagen", value: summary?.rejectedCount ?? 0, fill: "#f97316" },
-    { name: "Gespräch", value: summary?.interviewCount ?? 0, fill: "#8b5cf6" },
-    { name: "Angebot", value: summary?.offersCount ?? 0, fill: "#eab308" },
+    { name: "Aktiv", value: active, color: "#10b981" },
+    { name: "Absagen", value: rejected, color: "#f97316" },
+    { name: "Gespräch", value: interview, color: "#8b5cf6" },
+    { name: "Angebot", value: offers, color: "#eab308" },
+    { name: "Übrig", value: Math.max(total - active - rejected - interview - offers, 0), color: "#2563eb" },
   ].filter((item) => item.value > 0);
 
   return (
@@ -105,16 +109,40 @@ export default function DashboardPage() {
           <CardDescription>Kreisdiagramm aller Bewerbungen</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mx-auto h-[280px] max-w-md">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={65} outerRadius={100} paddingAngle={2}>
-                  {chartData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.fill} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
+          <div className="mx-auto flex max-w-md flex-col gap-4">
+            <div
+              className="mx-auto h-[280px] w-[280px] rounded-full border"
+              style={{
+                background:
+                  chartData.length > 0
+                    ? `conic-gradient(${chartData
+                        .reduce<{ css: string; start: number }[]>(
+                          (acc, item, index) => {
+                            const totalValue = chartData.reduce((sum, entry) => sum + entry.value, 0) || 1;
+                            const previous = acc.length > 0 ? acc[acc.length - 1].start : 0;
+                            const angle = (item.value / totalValue) * 360;
+                            acc.push({
+                              css: `${item.color} ${previous}deg ${previous + angle}deg`,
+                              start: previous + angle,
+                            });
+                            return acc;
+                          },
+                          []
+                        )
+                        .map((part) => part.css)
+                        .join(", ")})`
+                    : "transparent",
+              }}
+            />
+            <div className="grid gap-2 sm:grid-cols-2">
+              {chartData.map((item) => (
+                <div key={item.name} className="flex items-center gap-2 text-sm">
+                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
+                  <span className="text-muted-foreground">{item.name}</span>
+                  <span className="font-medium">{item.value}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </CardContent>
       </Card>
