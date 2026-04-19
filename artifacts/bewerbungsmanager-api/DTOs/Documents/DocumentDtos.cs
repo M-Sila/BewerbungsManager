@@ -5,6 +5,7 @@ namespace BewerbungsManager.DTOs.Documents;
 public record DocumentDto(
     Guid Id,
     string Title,
+    string? FileName,
     string DocumentType,
     string FileType,
     long FileSizeBytes,
@@ -62,3 +63,13 @@ public record CreateGeneratedCoverLetterRequest(
     Guid? ApplicationId = null,
     bool IsAiGenerated = false
 );
+
+public record AiCoverLetterRequest(
+    Guid? TemplateId = null,
+    string? JobInfo = null,
+    string? CvText = null
+);
+
+public record AiAnalyzeRequest(string Content);
+public record AiImproveRequest(string Content);
+public record AiGenerateRequest(string? JobInfo = null, Guid? DocumentId = null);

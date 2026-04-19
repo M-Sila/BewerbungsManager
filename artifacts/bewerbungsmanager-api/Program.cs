@@ -91,7 +91,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ApplicationService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<TextExtractionService>();
 builder.Services.AddScoped<DocumentService>();
+builder.Services.AddScoped<OpenAiService>();
 
 var app = builder.Build();
 

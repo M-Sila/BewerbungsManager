@@ -12,6 +12,9 @@ public class Document
     [Required, MaxLength(200)]
     public string Title { get; set; } = string.Empty;
 
+    [MaxLength(260)]
+    public string? FileName { get; set; }
+
     [MaxLength(20)]
     public string DocumentType { get; set; } = "CV";
 

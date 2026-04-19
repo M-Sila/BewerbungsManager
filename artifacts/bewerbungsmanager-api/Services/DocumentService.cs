@@ -8,8 +8,16 @@ namespace BewerbungsManager.Services;
 public class DocumentService
 {
     private readonly AppDbContext _db;
+    private readonly TextExtractionService _textExtraction;
+    private readonly string _uploadPath;
 
-    public DocumentService(AppDbContext db) => _db = db;
+    public DocumentService(AppDbContext db, TextExtractionService textExtraction, IWebHostEnvironment env)
+    {
+        _db = db;
+        _textExtraction = textExtraction;
+        _uploadPath = Path.Combine(env.ContentRootPath, "uploads", "cv");
+        Directory.CreateDirectory(_uploadPath);
+    }
 
     public async Task<List<DocumentDto>> GetDocumentsAsync(Guid userId, string? documentType = null)
     {
@@ -19,6 +27,52 @@ public class DocumentService
 
         return await q.OrderByDescending(d => d.CreatedAt)
             .Select(d => MapToDto(d)).ToListAsync();
+    }
+
+    public async Task<DocumentDto> UploadDocumentAsync(Guid userId, IFormFile file, string documentType = "CV")
+    {
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var allowedExtensions = new[] { ".pdf", ".docx", ".txt" };
+        if (!allowedExtensions.Contains(extension))
+            throw new InvalidOperationException($"Dateityp '{extension}' wird nicht unterstützt. Erlaubt: PDF, DOCX, TXT");
+
+        if (file.Length > 10 * 1024 * 1024)
+            throw new InvalidOperationException("Datei ist zu groß. Maximale Größe: 10 MB");
+
+        var safeFileName = $"{Guid.NewGuid()}{extension}";
+        var storagePath = Path.Combine(_uploadPath, safeFileName);
+
+        string extractedText;
+        using (var stream = file.OpenReadStream())
+        {
+            extractedText = _textExtraction.ExtractText(stream, extension);
+        }
+
+        using (var dest = System.IO.File.Create(storagePath))
+        {
+            await file.CopyToAsync(dest);
+        }
+
+        var existingCount = await _db.Documents.CountAsync(d => d.UserId == userId && d.DocumentType == documentType && !d.IsDeleted);
+        var isFirstOfType = existingCount == 0;
+
+        var doc = new Document
+        {
+            UserId = userId,
+            Title = Path.GetFileNameWithoutExtension(file.FileName),
+            FileName = file.FileName,
+            DocumentType = documentType,
+            FileType = extension.TrimStart('.'),
+            FileSizeBytes = file.Length,
+            StoragePath = storagePath,
+            ExtractedText = string.IsNullOrWhiteSpace(extractedText) ? null : extractedText,
+            IsDefault = isFirstOfType,
+            Version = existingCount + 1
+        };
+
+        _db.Documents.Add(doc);
+        await _db.SaveChangesAsync();
+        return MapToDto(doc);
     }
 
     public async Task<DocumentDto> CreateDocumentAsync(Guid userId, CreateDocumentRequest request)
@@ -57,9 +111,21 @@ public class DocumentService
     {
         var doc = await _db.Documents.FirstOrDefaultAsync(d => d.Id == documentId && d.UserId == userId && !d.IsDeleted);
         if (doc == null) return false;
+
+        if (!string.IsNullOrEmpty(doc.StoragePath) && System.IO.File.Exists(doc.StoragePath))
+        {
+            try { System.IO.File.Delete(doc.StoragePath); } catch { }
+        }
+
         doc.IsDeleted = true;
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<string?> GetExtractedTextAsync(Guid userId, Guid documentId)
+    {
+        var doc = await _db.Documents.FirstOrDefaultAsync(d => d.Id == documentId && d.UserId == userId && !d.IsDeleted);
+        return doc?.ExtractedText;
     }
 
     public async Task<List<CoverLetterTemplateDto>> GetCoverLetterTemplatesAsync(Guid userId)
@@ -134,5 +200,5 @@ public class DocumentService
     }
 
     private static DocumentDto MapToDto(Document d) =>
-        new(d.Id, d.Title, d.DocumentType, d.FileType, d.FileSizeBytes, d.IsDefault, d.Version, d.CreatedAt, d.UpdatedAt);
+        new(d.Id, d.Title, d.FileName, d.DocumentType, d.FileType, d.FileSizeBytes, d.IsDefault, d.Version, d.CreatedAt, d.UpdatedAt);
 }

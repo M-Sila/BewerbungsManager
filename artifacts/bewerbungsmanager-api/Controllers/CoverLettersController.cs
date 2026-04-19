@@ -12,8 +12,13 @@ namespace BewerbungsManager.Controllers;
 public class CoverLettersController : ControllerBase
 {
     private readonly DocumentService _documentService;
+    private readonly OpenAiService _openAiService;
 
-    public CoverLettersController(DocumentService documentService) => _documentService = documentService;
+    public CoverLettersController(DocumentService documentService, OpenAiService openAiService)
+    {
+        _documentService = documentService;
+        _openAiService = openAiService;
+    }
 
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -43,6 +48,109 @@ public class CoverLettersController : ControllerBase
     {
         var success = await _documentService.DeleteCoverLetterTemplateAsync(UserId, id);
         return success ? NoContent() : NotFound();
+    }
+
+    [HttpPost("templates/{id}/analyze")]
+    public async Task<IActionResult> AnalyzeTemplate(Guid id)
+    {
+        var templates = await _documentService.GetCoverLetterTemplatesAsync(UserId);
+        var template = templates.FirstOrDefault(t => t.Id == id);
+        if (template == null) return NotFound();
+
+        var result = await _openAiService.AnalyzeCoverLetterAsync(UserId, template.Content);
+        if (!result.Success)
+            return BadRequest(new { message = result.Error });
+
+        return Ok(new
+        {
+            analysis = result.Text,
+            tokensUsed = result.TokensUsed,
+            model = result.Model,
+            isAiGenerated = true,
+            warning = "Dies ist eine KI-Analyse. Bitte bewerte das Feedback kritisch."
+        });
+    }
+
+    [HttpPost("templates/{id}/improve")]
+    public async Task<IActionResult> ImproveTemplate(Guid id)
+    {
+        var templates = await _documentService.GetCoverLetterTemplatesAsync(UserId);
+        var template = templates.FirstOrDefault(t => t.Id == id);
+        if (template == null) return NotFound();
+
+        var result = await _openAiService.ImproveCoverLetterAsync(UserId, template.Content);
+        if (!result.Success)
+            return BadRequest(new { message = result.Error });
+
+        return Ok(new
+        {
+            improvedContent = result.Text,
+            tokensUsed = result.TokensUsed,
+            model = result.Model,
+            isAiGenerated = true,
+            warning = "Dies ist ein KI-Vorschlag. Bitte prüfen und anpassen."
+        });
+    }
+
+    [HttpPost("analyze")]
+    public async Task<IActionResult> AnalyzeText([FromBody] AiAnalyzeRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Content))
+            return BadRequest(new { message = "Inhalt ist erforderlich." });
+
+        var result = await _openAiService.AnalyzeCoverLetterAsync(UserId, request.Content);
+        if (!result.Success)
+            return BadRequest(new { message = result.Error });
+
+        return Ok(new
+        {
+            analysis = result.Text,
+            tokensUsed = result.TokensUsed,
+            model = result.Model,
+            isAiGenerated = true,
+            warning = "Dies ist eine KI-Analyse. Bitte bewerte das Feedback kritisch."
+        });
+    }
+
+    [HttpPost("improve")]
+    public async Task<IActionResult> ImproveText([FromBody] AiImproveRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Content))
+            return BadRequest(new { message = "Inhalt ist erforderlich." });
+
+        var result = await _openAiService.ImproveCoverLetterAsync(UserId, request.Content);
+        if (!result.Success)
+            return BadRequest(new { message = result.Error });
+
+        return Ok(new
+        {
+            improvedContent = result.Text,
+            tokensUsed = result.TokensUsed,
+            model = result.Model,
+            isAiGenerated = true,
+            warning = "Dies ist ein KI-Vorschlag. Bitte prüfen und anpassen."
+        });
+    }
+
+    [HttpPost("generate")]
+    public async Task<IActionResult> GenerateCoverLetter([FromBody] AiGenerateRequest request)
+    {
+        string? cvText = null;
+        if (request.DocumentId.HasValue)
+            cvText = await _documentService.GetExtractedTextAsync(UserId, request.DocumentId.Value);
+
+        var result = await _openAiService.GenerateCoverLetterAsync(UserId, cvText, request.JobInfo);
+        if (!result.Success)
+            return BadRequest(new { message = result.Error });
+
+        return Ok(new
+        {
+            content = result.Text,
+            tokensUsed = result.TokensUsed,
+            model = result.Model,
+            isAiGenerated = true,
+            warning = "Dies ist ein KI-generierter Entwurf. Bitte alle Platzhalter ersetzen und anpassen."
+        });
     }
 
     [HttpGet("generated")]

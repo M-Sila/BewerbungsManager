@@ -24,11 +24,24 @@ public class DocumentsController : ControllerBase
         return Ok(docs);
     }
 
-    [HttpPost]
-    public async Task<ActionResult<DocumentDto>> CreateDocument([FromBody] CreateDocumentRequest request)
+    [HttpPost("upload")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<DocumentDto>> UploadDocument(
+        IFormFile file,
+        [FromForm] string documentType = "CV")
     {
-        var doc = await _documentService.CreateDocumentAsync(UserId, request);
-        return Created($"/api/documents/{doc.Id}", doc);
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "Keine Datei ausgewählt." });
+
+        try
+        {
+            var doc = await _documentService.UploadDocumentAsync(UserId, file, documentType);
+            return Created($"/api/documents/{doc.Id}", doc);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPost("{id}/set-default")]
