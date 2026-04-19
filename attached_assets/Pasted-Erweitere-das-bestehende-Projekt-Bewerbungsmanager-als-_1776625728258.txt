@@ -1,0 +1,240 @@
+Erweitere das bestehende Projekt **"Bewerbungsmanager"** als **Lite-Version**.
+**Wichtig:** Nicht neu aufsetzen, sondern auf dem vorhandenen Projekt aufbauen.
+
+Vorhandener Stack:
+
+* Backend: ASP.NET Core Web API (.NET 10) mit EF Core und PostgreSQL
+* Frontend: React + Vite + Tailwind CSS + shadcn/Radix UI
+* Auth: JWT + Refresh Tokens
+
+## Ziel der Lite-Version
+
+Setze nur diese Kernfeatures um:
+
+1. **CV hochladen und verwalten**
+2. **allgemeines Anschreiben speichern, analysieren und generieren**
+3. **Outlook/Microsoft verbinden, E-Mails lesen und analysieren**
+
+Keine unnötigen Extras.
+Lieber wenige Features, aber sauber und funktional.
+
+---
+
+## 1. CV Upload
+
+Implementiere ein einfaches CV-Modul.
+
+Features:
+
+* User kann Lebenslauf hochladen
+* unterstützte Formate: PDF, DOCX, TXT
+* Dateimetadaten speichern:
+
+  * Dateiname
+  * Typ
+  * Größe
+  * Upload-Datum
+* extrahierten Text speichern
+* CV-Liste im Frontend anzeigen
+* optional einen CV als Standard markieren
+
+Wichtig:
+
+* lokale Dateispeicherung reicht
+* Dateitypen validieren
+* saubere Fehleranzeige
+
+---
+
+## 2. Allgemeines Anschreiben
+
+Implementiere ein einfaches Anschreiben-Modul.
+
+Features:
+
+* User kann ein allgemeines Anschreiben hochladen oder direkt im Editor schreiben
+* Anschreiben speichern und bearbeiten
+* mehrere Versionen optional, aber mindestens eine gespeicherte Version
+* OpenAI nutzen für:
+
+  * Anschreiben analysieren
+  * Anschreiben verbessern
+  * neues allgemeines Anschreiben generieren
+
+Regeln:
+
+* Ergebnis immer als Vorschlag kennzeichnen
+* keine erfundenen Fakten
+* User soll Text reviewen können
+* Copy-Button im Frontend
+
+---
+
+## 3. Outlook / Microsoft Integration
+
+Dieses Feature soll **wirklich funktionieren**.
+
+Nutze **Microsoft Graph API**.
+
+Features:
+
+* User kann sein Microsoft/Outlook-Konto verbinden
+* OAuth-Flow implementieren
+* Token sicher speichern
+* Verbindungsstatus anzeigen
+* Outlook-E-Mails lesen
+* relevante Bewerbungs-E-Mails abrufen
+* einfache Analyse durchführen:
+
+  * Eingangsbestätigung
+  * Interview
+  * Absage
+  * Angebot
+* letzter Sync speichern
+* manueller Sync-Button
+* Verbindung trennen
+
+Wichtig:
+
+* nur lesen/analyse, keine E-Mails senden
+* minimale benötigte Permissions
+* Consent-Hinweis im UI
+* Sync-Fehler speichern
+
+---
+
+## 4. OpenAI-Service
+
+Implementiere einen einfachen OpenAI-Service für:
+
+* Anschreiben analysieren
+* Anschreiben verbessern
+* allgemeines Anschreiben generieren
+* Outlook-E-Mail-Inhalte analysieren und klassifizieren
+
+Technische Anforderungen:
+
+* API Key per Environment Variable
+* konfigurierbares Modell
+* sauberer Service
+* Error Handling
+* keine Prompt-Strings direkt in Controllern
+
+---
+
+## 5. Frontend
+
+Erweitere das bestehende React-Frontend nur um diese Seiten/Bereiche:
+
+* **CV / Dokumente**
+
+  * Upload
+  * Liste vorhandener CVs
+
+* **Allgemeines Anschreiben**
+
+  * Editor
+  * Analyse
+  * Verbesserung
+  * Generierung
+  * Copy-Button
+
+* **Integrationen**
+
+  * Outlook verbinden
+  * Status anzeigen
+  * Sync jetzt
+  * Verbindung trennen
+  * erkannte E-Mail-Analyse anzeigen
+
+UI:
+
+* clean
+* einfach
+* funktional
+* gute Lade- und Fehlerzustände
+
+---
+
+## 6. Datenmodell
+
+Erweitere das vorhandene Datenmodell minimal sinnvoll um:
+
+* `ResumeDocument`
+* `CoverLetterTemplate`
+* `IntegrationAccount`
+* `IntegrationSyncLog`
+* optional `EmailAnalysisResult` oder ähnliches
+
+Mit Feldern wie:
+
+* Id
+* UserId
+* FileName
+* FileType
+* ExtractedText
+* CreatedAt
+* UpdatedAt
+* Provider
+* AccessToken / RefreshToken sicher gespeichert
+* TokenExpiresAt
+* LastSyncAt
+* LastError
+* IsConnected
+
+---
+
+## 7. API-Endpunkte
+
+Implementiere nur die wichtigsten Endpunkte:
+
+### CV
+
+* Upload CV
+* Liste CVs
+* optional Standard-CV setzen
+
+### Anschreiben
+
+* speichern
+* laden
+* analysieren
+* verbessern
+* generieren
+
+### Outlook
+
+* Connect starten
+* OAuth Callback
+* Status abrufen
+* Sync starten
+* Verbindung trennen
+* analysierte E-Mails abrufen
+
+---
+
+## 8. Wichtige Regeln
+
+* Bestehenden Code weiterverwenden
+* kein kompletter Neuaufbau
+* keine Fake-Features
+* Outlook soll echt funktionieren
+* lieber klein und sauber als groß und halb fertig
+
+---
+
+## 9. Output
+
+Bitte liefere:
+
+1. Erweiterung des bestehenden Projekts
+2. CV Upload Modul
+3. Anschreiben Modul
+4. OpenAI-Service
+5. echte Outlook/Microsoft Integration
+6. neue Backend-Endpunkte
+7. neue React-Seiten/Komponenten
+8. kurze README-Ergänzung
+
+Wichtig:
+Nur Lite-Version umsetzen, damit Aufwand und Kosten klein bleiben.
